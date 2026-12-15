@@ -96,7 +96,18 @@ def _hart_factor(n):
 
 def _rho_factor(n):
     """Pollard-Brent rho: return a nontrivial factor of composite n."""
-    y = 2
+    y0 = 2
+    while True:
+        split = _rho_attempt(n, y0)
+        if split is not None:
+            return split
+        # The batch caught every factor at the same step, so no single
+        # factor could be isolated; retry from another starting point.
+        y0 += 1
+
+
+def _rho_attempt(n, y0):
+    y = y0
     g = 1
     r = 1
     q = 1
@@ -148,7 +159,7 @@ def _rho_factor(n):
             ys = (ys * ys + 1) % n
             g = gcd(x - ys, n)
             if g > 1:
-                return g
+                return g if g < n else None
     return g
 
 
